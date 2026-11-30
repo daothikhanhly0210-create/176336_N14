@@ -1,9 +1,4 @@
 # Tài liệu bộ dữ liệu BRSET
-
-> Tài liệu nội bộ của đồ án, tóm tắt những gì cần biết trước khi huấn luyện.
-> Các con số có gắn `TODO` cần đối chiếu lại với phiên bản BRSET bạn tải về
-> (bộ dữ liệu có nhiều bản phát hành, số ảnh có thể chênh lệch).
-
 ---
 
 ## 1. Tổng quan
@@ -19,9 +14,6 @@
 | Ngôn ngữ nhãn gốc | Bệnh án tiếng Bồ Đào Nha (đã ánh xạ sang 0–4) |
 | Định dạng ảnh | `.jpg` / `.png` (kích thước gốc thay đổi theo máy chụp) |
 
-> `TODO`: xác nhận lại tổng số ảnh/bệnh nhân và danh sách thiết bị chụp
-> (Canon / Nikon / Topcon…) từ file README đi kèm bản dataset bạn tải.
-
 ## 2. Định nghĩa 5 nhãn (phân độ ICDR)
 
 | Nhãn | Tên | Mô tả lâm sàng | Đặc điểm ảnh cần chú ý |
@@ -35,10 +27,6 @@
 Thứ tự nhãn trong code được khai báo duy nhất tại `configs/data_config.yaml → classes.names`;
 mọi module (`metrics`, `error_analysis`, `gradcam`) đều đọc từ đó, tránh lệch thứ tự.
 
-> `TODO`: nếu bản BRSET bạn dùng cung cấp **nhãn đa nhãn** (multi-label: DR, macular edema,
-> glaucoma suspect…) thì cần chọn cột DR rồi ánh xạ về 5 mức ở trên **trước khi** chia tập.
-> Ghi lại quy tắc ánh xạ vào mục 6 của tài liệu này.
-
 ## 3. Phân bố lớp
 
 Bảng dưới được điền tự động ở Cell 2 của `notebooks/01_eda_visualization.ipynb`
@@ -46,16 +34,14 @@ Bảng dưới được điền tự động ở Cell 2 của `notebooks/01_eda_
 
 | Nhãn | Số ảnh | Tỉ lệ | Ghi chú |
 |:---:|---:|---:|---|
-| 0 — No DR | TODO | TODO | Lớp đa số |
-| 1 — Mild | TODO | TODO | |
-| 2 — Moderate | TODO | TODO | |
-| 3 — Severe | TODO | TODO | Lớp hiếm |
-| 4 — Proliferative | TODO | TODO | Lớp hiếm nhất |
+| 0 — No DR | 15.183 | ~93.4% | Lớp đa số |
+| 1 — Mild | 158 | ~0.9% | |
+| 2 — Moderate | 451 | ~2.8% | |
+| 3 — Severe | 78 | ~0.5% | Lớp hiếm nhất |
+| 4 — Proliferative | 396 | ~2.4% | Lớp hiếm |
 | **Tổng** | 16.266 | 100% | |
 
-Hệ quả: dùng `weighted Cross-Entropy` với trọng số `sqrt(N / (K · n_c))`
-(xem `src/models/losses.py::compute_class_weight`), và báo cáo **F1-macro**
-thay vì chỉ accuracy — accuracy sẽ bị chi phối bởi lớp No DR.
+Hệ quả: dùng `Weighted Cross-Entropy` với trọng số `balanced` (xem `src/models/losses.py`), và báo cáo **Macro F1-Score** thay vì chỉ Accuracy — vì Accuracy sẽ bị chi phối bởi lớp No DR.
 
 ## 4. Cấu trúc dữ liệu đầu vào
 
@@ -128,8 +114,8 @@ Tham số nằm trong `configs/data_config.yaml → preprocessing`.
 
 ## 9. Tải dữ liệu
 
-`TODO`: điền link chính thức bạn dùng (Kaggle / Zenodo / PhysioNet / trang nhóm nghiên cứu).
-Gợi ý quy trình:
+Link chính thức sử dụng trong đồ án: 
+https://www.kaggle.com/datasets/tanzinabdul/fundus-patientwise-split
 
 ```bash
 # 1) tải file nén (ví dụ từ Kaggle CLI)
@@ -147,11 +133,16 @@ Sau khi tải, cập nhật lại tên cột trong `labels.csv` cho khớp 3 c�
 ## 10. Trích dẫn
 
 ```bibtex
-@article{brset2023,
-  title   = {BRSET: A Brazilian Multilabel Ophthalmological Dataset of Retina Fundus Photos},
-  author  = {Nakayama, Luis Filipe and others},
-  year    = {2023},
-  note    = {TODO: bổ sung venue/DOI chính xác}
+@article{nakayama2024brset,
+  title     = {BRSET: A Brazilian Multilabel Ophthalmological Dataset of Retina Fundus Photos},
+  author    = {Nakayama, Luis Filipe and Restrepo, Daniel and Matos, Joao and Ribeiro, Lucas Z. and Malerbi, Fernando K. and Celi, Leo A.},
+  journal   = {PLOS Digital Health},
+  volume    = {3},
+  number    = {7},
+  pages     = {e0000454},
+  year      = {2024},
+  publisher = {Public Library of Science},
+  doi       = {10.1371/journal.pdig.0000454}
 }
 ```
 
